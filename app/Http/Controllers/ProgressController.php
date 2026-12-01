@@ -1,70 +1,85 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
+use App\Models\Material;
 use App\Models\MaterialProgress;
 use App\Models\QuizAttempt;
 use App\Models\SchoolClass;
 use App\Models\Submission;
 use App\Models\User;
 
-// Controller untuk menampilkan progress belajar siswa (siswa lihat progress sendiri, pembina lihat rekap semua siswa)
-// Alur siswa: lihat materi selesai, quiz dikerjakan, challenge selesai
-// Alur pembina: lihat rekap progress per kelas atau per siswa
 class ProgressController extends Controller
 {
-    // Method index: tampilkan progress sesuai role (siswa lihat milik sendiri, pembina lihat rekap semua)
-    // Alur siswa: ambil data progress materi, quiz attempts, submissions -> tampilkan dalam view
-    // Alur pembina: ambil data kelas & siswa -> tampilkan rekap progress per siswa
-    // Return: view progress siswa atau view rekap progress pembina
     public function index()
     {
         $user = auth()->user();
 
-        // Jika user adalah siswa, tampilkan progress pribadi
         if ($user->role === 'siswa') {
-            // Ambil progress materi dengan relasi materi
             $materialProgress = MaterialProgress::with('material')->where('user_id', $user->id)->get();
-            
-            // Ambil riwayat quiz attempts dengan relasi quiz, urutkan terbaru
             $quizAttempts = QuizAttempt::with('quiz')->where('user_id', $user->id)->latest()->get();
-            
-            // Ambil riwayat submission challenge dengan relasi challenge, urutkan terbaru
             $submissions = Submission::with('challenge')->where('user_id', $user->id)->latest()->get();
 
-            return view('progress.siswa', compact('materialProgress', 'quizAttempts', 'submissions'));
+            $totalMaterials = Material::count();
+            $completedMaterials = $materialProgress->count();
+            $materialStats = [
+                'total' => $totalMaterials,
+                'completed' => $completedMaterials,
+                'in_progress' => max($totalMaterials - $completedMaterials, 0),
+                'percentage' => $totalMaterials ? round(($completedMaterials / $totalMaterials) * 100) : 0,
+            ];
+
+            return view('progress.siswa', compact('materialProgress', 'quizAttempts', 'submissions', 'materialStats'));
         }
 
-        // Jika user adalah pembina, tampilkan rekap progress semua siswa
-        // Ambil semua kelas dengan jumlah siswa per kelas
         $classes = SchoolClass::withCount('students')->get();
-        
-        // Ambil semua siswa dengan relasi kelas, quiz attempts, dan material progress, pagination 15 per halaman
-        $students = User::where('role', 'siswa')->with(['class', 'quizAttempts', 'materialProgress'])->paginate(15);
+        $totalMaterials = Material::count();
 
-        return view('progress.pembina', compact('classes', 'students'));
+        $query = User::where('role', 'siswa')->with(['class', 'quizAttempts', 'materialProgress', 'submissions']);
+
+        if (request()->filled('class_id')) {
+            $query->where('class_id', request('class_id'));
+        }
+
+        if (request()->filled('search')) {
+            $search = request('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('username', 'like', "%{$search}%");
+            });
+        }
+
+        $students = $query->paginate(15)->withQueryString();
+
+        return view('progress.pembina', compact('classes', 'students', 'totalMaterials'));
     }
 
-    // Method showStudent: tampilkan detail progress siswa tertentu (khusus pembina)
-    // Alur: pembina pilih siswa -> ambil semua data progress siswa -> tampilkan dalam view detail
-    // Params: $student (model User siswa yang akan dilihat progressnya)
-    // Return: view detail progress siswa dengan data materi, quiz, dan challenge
     public function showStudent(User $student)
     {
-        // Validasi hanya siswa yang bisa dilihat progressnya
         if ($student->role !== 'siswa') {
             abort(404);
         }
 
-        // Ambil progress materi siswa dengan relasi materi
+        $materials = Material::all();
+        $totalMaterials = $materials->count();
         $materialProgress = MaterialProgress::with('material')->where('user_id', $student->id)->get();
-        
-        // Ambil riwayat quiz attempts siswa dengan relasi quiz, urutkan terbaru
         $quizAttempts = QuizAttempt::with('quiz')->where('user_id', $student->id)->latest()->get();
-        
-        // Ambil riwayat submission challenge siswa dengan relasi challenge, urutkan terbaru
         $submissions = Submission::with('challenge')->where('user_id', $student->id)->latest()->get();
 
-        return view('progress.student-detail', compact('student', 'materialProgress', 'quizAttempts', 'submissions'));
+        $completedCount = $materialProgress->count();
+        $progressPercentage = $totalMaterials > 0 ? round(($completedCount / $totalMaterials) * 100) : 0;
+
+        return view('progress.student-detail', compact(
+            'student',
+            'materials',
+            'totalMaterials',
+            'materialProgress',
+            'quizAttempts',
+            'submissions',
+            'completedCount',
+            'progressPercentage'
+        ));
     }
 }

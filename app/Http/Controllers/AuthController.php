@@ -29,13 +29,10 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        // Cek username dan password ke database
         if (Auth::attempt(['username' => $validated['username'], 'password' => $validated['password']])) {
-            // Regenerate session untuk keamanan
             $request->session()->regenerate();
             $user = Auth::user();
 
-            // Redirect sesuai role: pembina ke dashboard pembina, siswa ke dashboard siswa
             return $user->role === 'pembina' ? redirect()->route('dashboard.pembina') : redirect()->route('dashboard.siswa');
         }
 
@@ -74,14 +71,12 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        // Cek apakah password lama benar
-        if (!Hash::check($validated['current_password'], auth()->user()->password)) {
+        if (! Hash::check($validated['current_password'], auth()->user()->password)) {
             return back()->withErrors(['current_password' => 'Password saat ini tidak benar.']);
         }
 
-        // Update password baru (otomatis di-hash oleh model User)
         auth()->user()->update(['password' => Hash::make($validated['password'])]);
 
-        return redirect()->route('dashboard.siswa')->with('success', 'Password berhasil diubah.');
+        return redirect()->route(auth()->user()->role === 'pembina' ? 'dashboard.pembina' : 'dashboard.siswa')->with('success', 'Password berhasil diubah.');
     }
 }

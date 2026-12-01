@@ -9,9 +9,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-50 font-sans antialiased">
-    <div class="flex min-h-screen">
+    <div class="min-h-screen">
         <x-sidebar :activeMenu="$activeMenu" />
-        <div class="flex-1 ml-60">
+        
+        <div class="ml-60 min-h-screen">
             <x-navbar />
             <main class="p-8">
                 @if(session('success'))

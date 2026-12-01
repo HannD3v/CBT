@@ -72,7 +72,7 @@
                     @php $first = true; @endphp
                     @foreach($recentMaterials as $material)
                         @if(!$first)<div class="h-px bg-slate-200"></div>@endif
-                        <div class="px-5 py-4 flex justify-between items-center {{ $first ? 'bg-neutral-100' : '' }}">
+                        <div class="px-5 py-4 flex justify-between items-center hover:bg-indigo-50 transition-colors cursor-pointer">
                             <div class="w-96 flex flex-col gap-[3px]">
                                 <h4 class="text-sm font-medium text-neutral-800">Materi: {{ $material->title }}</h4>
                                 <p class="text-xs text-gray-500">Dipelajari baru-baru ini</p>
@@ -84,7 +84,7 @@
 
                     @foreach($recentQuizzes as $quiz)
                         @if(!$first)<div class="h-px bg-slate-200"></div>@endif
-                        <div class="px-5 py-4 flex justify-between items-center">
+                        <div class="px-5 py-4 flex justify-between items-center hover:bg-violet-50 transition-colors cursor-pointer">
                             <div class="w-96 flex flex-col gap-[3px]">
                                 <h4 class="text-sm font-medium text-neutral-800">Quiz: {{ $quiz->title }}</h4>
                                 <p class="text-xs text-gray-500">Tersedia • {{ $quiz->questions->count() ?? 0 }} soal</p>
@@ -95,7 +95,7 @@
                     @endforeach
                 @else
                     <!-- Hardcoded mock -->
-                    <div class="px-5 py-4 bg-neutral-100 flex justify-between items-center">
+                    <div class="px-5 py-4 flex justify-between items-center hover:bg-violet-50 transition-colors cursor-pointer">
                         <div class="w-96 flex flex-col gap-[3px]">
                             <h4 class="text-sm font-medium text-neutral-800">Quiz: Grammar Dasar</h4>
                             <p class="text-xs text-gray-500">Skor 85 · 2 hari lalu</p>
@@ -103,7 +103,7 @@
                         <x-badge status="selesai" />
                     </div>
                     <div class="h-px bg-slate-200"></div>
-                    <div class="px-5 py-4 flex justify-between items-center">
+                    <div class="px-5 py-4 flex justify-between items-center hover:bg-orange-50 transition-colors cursor-pointer">
                         <div class="w-96 flex flex-col gap-[3px]">
                             <h4 class="text-sm font-medium text-neutral-800">Formative: Descriptive Text</h4>
                             <p class="text-xs text-gray-500">Menunggu penilaian pembina</p>
@@ -111,7 +111,7 @@
                         <x-badge status="menunggu-nilai" />
                     </div>
                     <div class="h-px bg-slate-200"></div>
-                    <div class="px-5 py-4 flex justify-between items-center">
+                    <div class="px-5 py-4 flex justify-between items-center hover:bg-indigo-50 transition-colors cursor-pointer">
                         <div class="w-96 flex flex-col gap-[3px]">
                             <h4 class="text-sm font-medium text-neutral-800">Materi: Simple Present Tense</h4>
                             <p class="text-xs text-gray-500">Dipelajari kemarin</p>

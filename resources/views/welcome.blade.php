@@ -77,7 +77,7 @@
                 </div>
 
                 <div class="w-[480px] h-[460px] bg-white rounded-3xl border border-slate-200 flex justify-center items-center overflow-hidden shrink-0">
-                    <img class="w-full h-full object-cover" src="https://placehold.co/480x460/e0f2fe/1e40af?text=JoyLish+Platform" alt="JoyLish Hero">
+                    <img class="w-full h-full object-cover" src="{{ asset('images/joylish-hero.jpg') }}" alt="JoyLish Hero">
                 </div>
             </div>
         </main>

@@ -1,5 +1,5 @@
 {{-- Navbar atas: logo kiri, user info + logout kanan --}}
-<header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-6">
+<header class="h-20 min-w-0 bg-white border-b border-slate-200 flex items-center justify-between px-6">
     <div class="flex items-center gap-4">
         <div class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center">
             <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">

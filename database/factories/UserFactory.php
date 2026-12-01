@@ -3,12 +3,12 @@
 namespace Database\Factories;
 
 use App\Models\SchoolClass;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
- * @extends Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -25,9 +25,25 @@ class UserFactory extends Factory
         ];
     }
 
+    public function siswa(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'role' => 'siswa',
+            'class_id' => $attributes['class_id'] ?? SchoolClass::factory(),
+        ]);
+    }
+
+    public function pembina(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'role' => 'pembina',
+            'class_id' => null,
+        ]);
+    }
+
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'email_verified_at' => null,
         ]);
     }
