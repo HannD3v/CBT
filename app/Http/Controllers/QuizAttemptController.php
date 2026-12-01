@@ -7,6 +7,7 @@ use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\QuizAttemptAnswer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 // Controller untuk siswa kerjakan quiz (start quiz, submit jawaban, hitung skor otomatis, lihat hasil)
 // Alur: siswa pilih quiz -> start attempt -> jawab soal -> submit -> sistem hitung skor otomatis -> tampilkan hasil & pembahasan
@@ -63,37 +64,40 @@ class QuizAttemptController extends Controller
             'answers.*' => 'required|exists:answers,id',
         ]);
 
-        $correctCount = 0; // Counter jawaban benar
         $totalQuestions = $attempt->quiz->questions()->count(); // Total soal dalam quiz
 
-        // Loop semua jawaban siswa
-        foreach ($validated['answers'] as $questionId => $answerId) {
-            // Ambil data jawaban dari database
-            $answer = Answer::find($answerId);
-            $isCorrect = $answer ? $answer->is_correct : false; // Cek apakah jawaban benar
+        DB::transaction(function () use ($validated, $attempt, $totalQuestions): void {
+            $correctCount = 0; // Counter jawaban benar
 
-            // Jika jawaban benar, tambah counter
-            if ($isCorrect) {
-                $correctCount++;
+            // Loop semua jawaban siswa
+            foreach ($validated['answers'] as $questionId => $answerId) {
+                // Ambil data jawaban dari database
+                $answer = Answer::find($answerId);
+                $isCorrect = $answer ? $answer->is_correct : false; // Cek apakah jawaban benar
+
+                // Jika jawaban benar, tambah counter
+                if ($isCorrect) {
+                    $correctCount++;
+                }
+
+                // Simpan jawaban siswa ke tabel quiz_attempt_answers
+                QuizAttemptAnswer::create([
+                    'attempt_id' => $attempt->id,
+                    'question_id' => $questionId,
+                    'answer_id' => $answerId,
+                    'is_correct' => $isCorrect,
+                ]);
             }
 
-            // Simpan jawaban siswa ke tabel quiz_attempt_answers
-            QuizAttemptAnswer::create([
-                'attempt_id' => $attempt->id,
-                'question_id' => $questionId,
-                'answer_id' => $answerId,
-                'is_correct' => $isCorrect,
+            // Hitung skor (persentase jawaban benar dari total soal)
+            $score = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100) : 0;
+
+            // Update attempt dengan skor dan waktu submit
+            $attempt->update([
+                'score' => $score,
+                'submitted_at' => now(),
             ]);
-        }
-
-        // Hitung skor (persentase jawaban benar dari total soal)
-        $score = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100) : 0;
-
-        // Update attempt dengan skor dan waktu submit
-        $attempt->update([
-            'score' => $score,
-            'submitted_at' => now(),
-        ]);
+        });
 
         // Redirect ke halaman hasil quiz
         return redirect()->route('quiz-attempts.result', $attempt->id);
