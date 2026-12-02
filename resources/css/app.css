@@ -7,3 +7,46 @@
     --font-sans: 'Inter', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+.rich-text-content h1 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.75rem;
+    margin: 0.75rem 0 0.5rem;
+    color: #171717;
+}
+
+.rich-text-content h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.5rem;
+    margin: 0.65rem 0 0.4rem;
+    color: #262626;
+}
+
+.rich-text-content p {
+    margin: 0.35rem 0;
+}
+
+.rich-text-content ul {
+    list-style-type: disc;
+    padding-left: 1.35rem;
+    margin: 0.4rem 0;
+}
+
+.rich-text-content ol {
+    list-style-type: decimal;
+    padding-left: 1.35rem;
+    margin: 0.4rem 0;
+}
+
+.rich-text-content a {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+.rich-text-content:empty::before {
+    content: attr(data-placeholder);
+    color: #6b7280;
+    pointer-events: none;
+}

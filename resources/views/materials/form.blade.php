@@ -1,6 +1,8 @@
 @php
     $isEditing = isset($material);
     $selectedCategoryId = (string) old('category_id', request('category_id', $material->category_id ?? ''));
+    $rawContent = (string) old('content', $material->content ?? '');
+    $initialEditorHtml = \App\Support\RichTextSanitizer::toHtml($rawContent);
 @endphp
 
 <div class="flex flex-col gap-5">
@@ -54,22 +56,31 @@
         </div>
 
         <div class="flex flex-col gap-1.5">
-            <label for="content" class="text-xs font-semibold text-neutral-800">Konten <span class="text-red-700">*</span></label>
-            <div class="flex h-96 flex-col overflow-hidden rounded-xl bg-white outline outline-1 outline-offset-[-1px] outline-slate-200 @error('content') outline-red-700 @enderror">
-                <div class="flex h-11 shrink-0 items-center gap-1.5 border-b border-slate-200 bg-slate-50 px-3">
-                    <button type="button" data-command="bold" title="Tebal" class="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-100 text-xs font-bold text-blue-500">B</button>
-                    <button type="button" data-command="italic" title="Miring" class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs italic text-gray-500">I</button>
-                    <button type="button" data-command="underline" title="Garis bawah" class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs underline text-gray-500">U</button>
-                    <button type="button" data-command="insertUnorderedList" title="Daftar" class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-500">≡</button>
-                    <button type="button" data-command="createLink" title="Tautan" class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-500">↗</button>
-                    <button type="button" data-command="removeFormat" title="Hapus format" class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-500">⌫</button>
-                    <select id="content-format" title="Format paragraf" class="ml-1 h-7 rounded-md bg-white px-2.5 text-xs text-neutral-800 outline outline-1 outline-offset-[-1px] outline-slate-200">
+            <label for="content-editor" class="text-xs font-semibold text-neutral-800">Konten <span class="text-red-700">*</span></label>
+            <div class="flex h-96 flex-col overflow-hidden rounded-xl bg-white outline outline-1 outline-offset-[-1px] outline-slate-200 focus-within:ring-2 focus-within:ring-blue-500 @error('content') outline-red-700 @enderror">
+                <div id="content-toolbar" class="flex h-11 shrink-0 flex-wrap items-center gap-1.5 border-b border-slate-200 bg-slate-50 px-3">
+                    <button type="button" data-command="bold" title="Tebal (Ctrl+B)" aria-label="Tebal" class="toolbar-btn flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs font-bold text-gray-600 transition hover:bg-indigo-50 hover:text-blue-600">B</button>
+                    <button type="button" data-command="italic" title="Miring (Ctrl+I)" aria-label="Miring" class="toolbar-btn flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs italic text-gray-600 transition hover:bg-indigo-50 hover:text-blue-600">I</button>
+                    <button type="button" data-command="underline" title="Garis bawah (Ctrl+U)" aria-label="Garis bawah" class="toolbar-btn flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs underline text-gray-600 transition hover:bg-indigo-50 hover:text-blue-600">U</button>
+                    <button type="button" data-command="insertUnorderedList" title="Daftar bullet" aria-label="Daftar bullet" class="toolbar-btn flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-600 transition hover:bg-indigo-50 hover:text-blue-600">≡</button>
+                    <button type="button" data-command="insertOrderedList" title="Daftar bernomor" aria-label="Daftar bernomor" class="toolbar-btn flex h-7 w-7 items-center justify-center rounded-md bg-white text-[11px] font-semibold text-gray-600 transition hover:bg-indigo-50 hover:text-blue-600">1.</button>
+                    <button type="button" data-command="createLink" title="Sisipkan tautan" aria-label="Sisipkan tautan" class="toolbar-btn flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-600 transition hover:bg-indigo-50 hover:text-blue-600">↗</button>
+                    <button type="button" data-command="removeFormat" title="Hapus format" aria-label="Hapus format" class="toolbar-btn flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-600 transition hover:bg-indigo-50 hover:text-blue-600">⌫</button>
+                    <select id="content-format" title="Format paragraf" aria-label="Format paragraf" class="ml-1 h-7 rounded-md bg-white px-2.5 text-xs text-neutral-800 outline outline-1 outline-offset-[-1px] outline-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <option value="p">Paragraf</option>
                         <option value="h1">Judul 1</option>
                         <option value="h2">Judul 2</option>
                     </select>
                 </div>
-                <textarea id="content" name="content" rows="10" placeholder="Tulis konten materi di sini..." class="flex-1 resize-none bg-white p-4 text-xs leading-5 text-neutral-800 placeholder:text-gray-500 focus:outline-none">{{ old('content', $material->content ?? '') }}</textarea>
+                <div
+                    id="content-editor"
+                    contenteditable="true"
+                    role="textbox"
+                    aria-multiline="true"
+                    data-placeholder="Tulis konten materi di sini..."
+                    class="rich-text-content flex-1 overflow-y-auto bg-white p-4 text-xs leading-5 text-neutral-800 focus:outline-none"
+                >{!! $initialEditorHtml !!}</div>
+                <textarea id="content" name="content" class="hidden" aria-hidden="true">{{ $rawContent }}</textarea>
             </div>
             @error('content')<p class="text-xs leading-4 text-red-700">{{ $message }}</p>@enderror
         </div>
@@ -105,15 +116,187 @@
 </dialog>
 
 <script>
-    document.querySelectorAll('[data-command]').forEach(function (button) {
-        button.addEventListener('click', function () {
-            document.getElementById('content').focus();
-            document.execCommand(button.dataset.command, false, null);
-        });
-    });
+    (function () {
+        const editor = document.getElementById('content-editor');
+        const hiddenInput = document.getElementById('content');
+        const formatSelect = document.getElementById('content-format');
+        const toolbarButtons = document.querySelectorAll('#content-toolbar [data-command]');
+        const form = editor.closest('form');
+        let savedRange = null;
 
-    document.getElementById('content-format').addEventListener('change', function (event) {
-        document.getElementById('content').focus();
-        document.execCommand('formatBlock', false, event.target.value);
-    });
+        function saveSelection() {
+            const selection = window.getSelection();
+            if (!selection || selection.rangeCount === 0) {
+                return;
+            }
+            const range = selection.getRangeAt(0);
+            if (editor.contains(range.commonAncestorContainer)) {
+                savedRange = range.cloneRange();
+            }
+        }
+
+        function restoreSelection() {
+            editor.focus();
+            if (!savedRange) {
+                return;
+            }
+            const selection = window.getSelection();
+            if (selection) {
+                selection.removeAllRanges();
+                selection.addRange(savedRange);
+            }
+        }
+
+        function syncContent() {
+            const text = editor.textContent.replace(/\u200B/g, '').trim();
+            if (text === '') {
+                if (editor.innerHTML !== '') {
+                    editor.innerHTML = '';
+                }
+                hiddenInput.value = '';
+                return;
+            }
+            hiddenInput.value = editor.innerHTML.trim();
+        }
+
+        function updateToolbarState() {
+            const selection = window.getSelection();
+            const isInsideEditor = selection && selection.rangeCount > 0 && editor.contains(selection.anchorNode);
+
+            toolbarButtons.forEach(function (button) {
+                const command = button.dataset.command;
+                let active = false;
+
+                if (isInsideEditor && ['bold', 'italic', 'underline', 'insertUnorderedList', 'insertOrderedList'].includes(command)) {
+                    try {
+                        active = document.queryCommandState(command);
+                    } catch (e) {
+                        active = false;
+                    }
+                }
+
+                button.classList.toggle('bg-indigo-100', active);
+                button.classList.toggle('text-blue-600', active);
+                button.classList.toggle('bg-white', !active);
+                button.classList.toggle('text-gray-600', !active);
+            });
+
+            if (isInsideEditor) {
+                try {
+                    const blockValue = String(document.queryCommandValue('formatBlock') || '').replace(/[<>]/g, '').toLowerCase();
+                    if (['p', 'h1', 'h2'].includes(blockValue)) {
+                        formatSelect.value = blockValue;
+                    } else {
+                        formatSelect.value = 'p';
+                    }
+                } catch (e) {
+                    formatSelect.value = 'p';
+                }
+            }
+        }
+
+        function normalizeUrl(input) {
+            const trimmed = (input || '').trim();
+            if (!trimmed) {
+                return null;
+            }
+            if (/^javascript:/i.test(trimmed) || /^data:/i.test(trimmed)) {
+                return null;
+            }
+            if (/^(https?:\/\/|mailto:|\/)/i.test(trimmed)) {
+                return trimmed;
+            }
+            return 'https://' + trimmed;
+        }
+
+        toolbarButtons.forEach(function (button) {
+            button.addEventListener('mousedown', function (event) {
+                event.preventDefault();
+                saveSelection();
+            });
+
+            button.addEventListener('click', function () {
+                const command = button.dataset.command;
+                restoreSelection();
+
+                if (command === 'createLink') {
+                    const rawUrl = window.prompt('Masukkan URL tautan (contoh: https://example.com):', 'https://');
+                    const url = normalizeUrl(rawUrl);
+                    if (!url) {
+                        return;
+                    }
+                    restoreSelection();
+                    const selection = window.getSelection();
+                    if (selection && selection.isCollapsed) {
+                        const anchor = document.createElement('a');
+                        anchor.href = url;
+                        anchor.target = '_blank';
+                        anchor.rel = 'noopener noreferrer';
+                        anchor.textContent = url;
+                        const range = selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+                        if (range) {
+                            range.insertNode(anchor);
+                            range.setStartAfter(anchor);
+                            range.collapse(true);
+                            selection.removeAllRanges();
+                            selection.addRange(range);
+                        } else {
+                            editor.appendChild(anchor);
+                        }
+                    } else {
+                        document.execCommand('createLink', false, url);
+                    }
+                } else {
+                    document.execCommand(command, false, null);
+                }
+
+                saveSelection();
+                syncContent();
+                updateToolbarState();
+            });
+        });
+
+        formatSelect.addEventListener('mousedown', function () {
+            saveSelection();
+        });
+
+        formatSelect.addEventListener('change', function (event) {
+            restoreSelection();
+            document.execCommand('formatBlock', false, '<' + event.target.value + '>');
+            saveSelection();
+            syncContent();
+            updateToolbarState();
+        });
+
+        editor.addEventListener('input', function () {
+            saveSelection();
+            syncContent();
+            updateToolbarState();
+        });
+
+        editor.addEventListener('keyup', function () {
+            saveSelection();
+            updateToolbarState();
+        });
+
+        editor.addEventListener('mouseup', function () {
+            saveSelection();
+            updateToolbarState();
+        });
+
+        document.addEventListener('selectionchange', function () {
+            if (document.activeElement === editor) {
+                saveSelection();
+                updateToolbarState();
+            }
+        });
+
+        if (form) {
+            form.addEventListener('submit', function () {
+                syncContent();
+            });
+        }
+
+        syncContent();
+    })();
 </script>

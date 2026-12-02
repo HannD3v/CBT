@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Material;
 use App\Models\MaterialProgress;
+use App\Support\RichTextSanitizer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class MaterialController extends Controller
 {
@@ -51,6 +53,7 @@ class MaterialController extends Controller
             'content' => 'required|string',
         ]);
 
+        $validated['content'] = $this->sanitizeContent($validated['content']);
         $validated['created_by'] = auth()->id();
 
         Material::create($validated);
@@ -87,6 +90,8 @@ class MaterialController extends Controller
             'content' => 'required|string',
         ]);
 
+        $validated['content'] = $this->sanitizeContent($validated['content']);
+
         $material->update($validated);
 
         return redirect()->route('materials.index')->with('success', 'Materi berhasil diubah.');
@@ -97,5 +102,17 @@ class MaterialController extends Controller
         $material->delete();
 
         return redirect()->route('materials.index')->with('success', 'Materi berhasil dihapus.');
+    }
+
+    private function sanitizeContent(string $content): string
+    {
+        $sanitized = RichTextSanitizer::sanitize($content);
+        if (trim(strip_tags($sanitized)) === '') {
+            throw ValidationException::withMessages([
+                'content' => 'Konten materi wajib diisi.',
+            ]);
+        }
+
+        return $sanitized;
     }
 }

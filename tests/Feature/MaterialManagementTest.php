@@ -165,4 +165,44 @@ class MaterialManagementTest extends TestCase
 
         $this->actingAs($siswa)->get(route('categories.index'))->assertForbidden();
     }
+
+    public function test_pembina_material_editor_supports_rich_text_and_sanitizes_html(): void
+    {
+        $pembina = User::factory()->pembina()->create();
+        $siswa = User::factory()->siswa()->create();
+        $category = Category::factory()->create(['name' => 'Grammar']);
+
+        $this->actingAs($pembina)
+            ->get(route('materials.create'))
+            ->assertOk()
+            ->assertSee('id="content-editor"', false)
+            ->assertSee('contenteditable="true"', false)
+            ->assertSee('data-command="bold"', false)
+            ->assertSee('data-command="italic"', false);
+
+        $this->actingAs($pembina)
+            ->post(route('materials.store'), [
+                'category_id' => $category->id,
+                'title' => 'Rich Text Grammar',
+                'content' => '<p><b>Tebal</b> <i>Miring</i> <u>Garis Bawah</u></p><ul><li>Item 1</li></ul><a href="https://example.com">Docs</a><a href="javascript:alert(1)">Bad</a><script>alert(1)</script>',
+            ])
+            ->assertRedirect(route('materials.index'));
+
+        $material = Material::where('title', 'Rich Text Grammar')->firstOrFail();
+
+        $this->assertStringContainsString('<b>Tebal</b>', $material->content);
+        $this->assertStringContainsString('<i>Miring</i>', $material->content);
+        $this->assertStringContainsString('<u>Garis Bawah</u>', $material->content);
+        $this->assertStringContainsString('href="https://example.com"', $material->content);
+        $this->assertStringNotContainsString('<script>', $material->content);
+        $this->assertStringNotContainsString('javascript:', $material->content);
+
+        $this->actingAs($siswa)
+            ->get(route('materials.show', $material))
+            ->assertOk()
+            ->assertSee('<b>Tebal</b>', false)
+            ->assertSee('<i>Miring</i>', false)
+            ->assertSee('<ul><li>Item 1</li></ul>', false)
+            ->assertDontSee('<script>', false);
+    }
 }

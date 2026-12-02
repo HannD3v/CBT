@@ -7,7 +7,7 @@
         </div>
 
         <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
-            <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{!! e($material->content) !!}</div>
+            <div class="rich-text-content text-sm text-slate-700 leading-relaxed">{!! \App\Support\RichTextSanitizer::toHtml((string) $material->content) !!}</div>
         </div>
 
         @if($material->quizzes->count())
