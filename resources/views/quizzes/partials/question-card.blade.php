@@ -19,11 +19,14 @@
                 $isCorrect = (string) $answerKey === (string) $correctAnswer;
                 $letter = is_numeric($answerKey) ? chr(65 + (int) $answerKey) : '__LETTER__';
             @endphp
-            <div class="answer-row flex h-9 items-center gap-2 rounded-lg px-2.5 outline outline-1 outline-offset-[-1px] {{ $isCorrect ? 'bg-green-100 outline-green-700' : 'bg-slate-50 outline-slate-200' }}" data-answer-index="{{ $answerKey }}">
-                <input type="radio" class="correct-radio sr-only" name="questions[{{ $questionIndex }}][correct_answer]" value="{{ $answerKey }}" @checked($isCorrect)>
-                <span class="radio-visual size-3.5 shrink-0 rounded-full bg-white {{ $isCorrect ? 'border-4 border-green-700' : 'border-[1.5px] border-gray-400' }}"></span>
-                <span class="answer-letter flex size-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold {{ $isCorrect ? 'bg-green-700 text-white' : 'bg-slate-50 text-gray-500' }}">{{ $letter }}</span>
+            <div class="answer-row flex h-10 items-center gap-2 rounded-lg px-2.5 outline outline-1 outline-offset-[-1px] {{ $isCorrect ? 'bg-green-100 outline-green-700' : 'bg-slate-50 outline-slate-200' }}" data-answer-index="{{ $answerKey }}">
+                <label class="correct-selector flex shrink-0 cursor-pointer items-center gap-2 select-none" title="Tandai sebagai jawaban benar" aria-label="Tandai pilihan {{ $letter }} sebagai jawaban benar">
+                    <input type="radio" class="correct-radio sr-only" name="questions[{{ $questionIndex }}][correct_answer]" value="{{ $answerKey }}" @checked($isCorrect)>
+                    <span class="radio-visual size-4 shrink-0 rounded-full bg-white transition {{ $isCorrect ? 'border-[5px] border-green-700' : 'border-[1.5px] border-gray-400 hover:border-green-600' }}"></span>
+                    <span class="answer-letter flex size-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold transition {{ $isCorrect ? 'bg-green-700 text-white' : 'bg-slate-200/80 text-gray-600 hover:bg-green-600 hover:text-white' }}">{{ $letter }}</span>
+                </label>
                 <input type="text" class="answer-text flex-1 bg-transparent text-xs text-neutral-800 placeholder:text-gray-500 focus:outline-none {{ $isCorrect ? 'font-semibold' : 'font-normal' }}" name="questions[{{ $questionIndex }}][answers][{{ $answerKey }}]" value="{{ $answerText }}" placeholder="Jawaban {{ $letter }}">
+                <button type="button" class="mark-correct-btn shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold transition {{ $isCorrect ? 'bg-green-700 text-white' : 'bg-white text-gray-500 outline outline-1 outline-slate-200 hover:bg-green-50 hover:text-green-700 hover:outline-green-600' }}">{{ $isCorrect ? 'Benar' : 'Jadikan Benar' }}</button>
                 <button type="button" class="remove-answer flex size-3 shrink-0 items-center justify-center text-gray-400 hover:text-red-700" title="Hapus pilihan">
                     <svg class="size-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"></path>

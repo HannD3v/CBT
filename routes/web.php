@@ -58,6 +58,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/formative/challenges/{challenge}', [FormativeController::class, 'showChallenge'])->name('formative.challenges.show');
     Route::post('/formative/challenges/{challenge}/submit', [FormativeController::class, 'submit'])->name('formative.challenges.submit');
     Route::get('/formative/submissions/{submission}', [FormativeController::class, 'show'])->name('formative.submissions.show');
+    Route::post('/formative/submissions/{submission}/ai-feedback', [FormativeController::class, 'regenerateAiFeedback'])->name('formative.submissions.ai-feedback');
     Route::post('/formative/submissions/{submission}/grade', [FormativeController::class, 'grade'])->name('formative.submissions.grade');
     Route::get('/materials', [MaterialController::class, 'index'])->name('materials.index');
     Route::get('/materials/{material}', [MaterialController::class, 'show'])->name('materials.show');

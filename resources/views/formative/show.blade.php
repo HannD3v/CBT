@@ -44,7 +44,7 @@
             <div class="lg:col-span-7 flex flex-col gap-4">
                 {{-- AI Feedback Card --}}
                 <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0px_3px_12px_0px_rgba(16,24,40,0.06)]">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
                             <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100 text-[#7c3aed]">
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -53,15 +53,31 @@
                             </div>
                             <h2 class="text-sm font-bold text-neutral-800">AI Feedback</h2>
                         </div>
-                        <span class="rounded-full bg-violet-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#7c3aed]">
-                            {{ $submission->ai_feedback ? 'Tersedia' : 'Memproses' }}
-                        </span>
+                        <div class="flex items-center gap-2">
+                            @if($submission->ai_assistance_score !== null)
+                                <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-600">
+                                    Skor AI: {{ round((float) $submission->ai_assistance_score) }}/100
+                                </span>
+                            @endif
+                            <span class="rounded-full bg-violet-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#7c3aed]">
+                                {{ $submission->ai_feedback ? 'Tersedia' : 'Belum Dianalisis' }}
+                            </span>
+                            <form method="POST" action="{{ route('formative.submissions.ai-feedback', $submission) }}">
+                                @csrf
+                                <button type="submit" class="inline-flex items-center gap-1 rounded-lg border border-violet-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#7c3aed] transition hover:bg-violet-50">
+                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                    </svg>
+                                    <span>{{ $submission->ai_feedback ? 'Analisis Ulang' : 'Generate AI Feedback' }}</span>
+                                </button>
+                            </form>
+                        </div>
                     </div>
 
                     <div class="rounded-xl bg-[#ede5ff]/50 p-3.5 border border-violet-100">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-[#7c3aed]">Analisis AI</span>
-                        <p class="mt-1 text-xs leading-5 text-neutral-800">
-                            {{ $submission->ai_feedback ?: 'Feedback otomatis AI sedang diproses.' }}
+                        <p class="mt-1 text-xs leading-5 text-neutral-800 whitespace-pre-line">
+                            {{ $submission->ai_feedback ?: 'Belum ada analisis AI. Klik "Generate AI Feedback" untuk menganalisis tulisan.' }}
                         </p>
                     </div>
                 </div>

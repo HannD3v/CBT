@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'ai_feedback' => [
+        'provider' => env('AI_FEEDBACK_PROVIDER', 'auto'),
+        'gemini_api_key' => env('GEMINI_API_KEY'),
+        'gemini_model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+        'groq_api_key' => env('GROQ_API_KEY'),
+        'groq_model' => env('GROQ_MODEL', 'llama-3.3-70b-versatile'),
+        'languagetool_enabled' => env('LANGUAGETOOL_ENABLED', true),
+    ],
+
 ];

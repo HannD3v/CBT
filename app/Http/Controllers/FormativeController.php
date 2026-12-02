@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Challenge;
 use App\Models\Submission;
+use App\Services\AiFeedbackService;
 use Illuminate\Http\Request;
 
 class FormativeController extends Controller
@@ -60,7 +61,7 @@ class FormativeController extends Controller
         return view('formative.work', compact('challenge'));
     }
 
-    public function submit(Request $request, Challenge $challenge)
+    public function submit(Request $request, Challenge $challenge, AiFeedbackService $aiFeedback)
     {
         $request->validate([
             'content_text' => 'required|string|min:10',
@@ -68,15 +69,46 @@ class FormativeController extends Controller
 
         $user = auth()->user();
 
+        $existing = Submission::where('challenge_id', $challenge->id)
+            ->where('user_id', $user->id)
+            ->first();
+
+        if ($existing) {
+            return redirect()->route('formative.submissions.show', $existing);
+        }
+
+        $contentText = $request->string('content_text')->toString();
+        $analysis = $aiFeedback->analyze($challenge, $contentText);
+
         $submission = Submission::create([
             'challenge_id' => $challenge->id,
             'user_id' => $user->id,
             'status' => 'menunggu',
-            'content_text' => $request->content_text,
-            'ai_feedback' => 'Draft submitted. Analisis AI akan mengevaluasi tata bahasa, kosakata, dan kejelasan alur penulisan.',
+            'content_text' => $contentText,
+            'ai_feedback' => $analysis['feedback'],
+            'ai_assistance_score' => $analysis['score'],
         ]);
 
         return redirect()->route('formative.submissions.show', $submission)->with('success', 'Submission writing berhasil dikirim.');
+    }
+
+    public function regenerateAiFeedback(Submission $submission, AiFeedbackService $aiFeedback)
+    {
+        if ($submission->user_id !== auth()->id() && auth()->user()->role !== 'pembina') {
+            abort(403);
+        }
+
+        $submission->loadMissing('challenge');
+        $analysis = $aiFeedback->analyze($submission->challenge, $submission->content_text);
+
+        $submission->update([
+            'ai_feedback' => $analysis['feedback'],
+            'ai_assistance_score' => $analysis['score'],
+        ]);
+
+        return redirect()
+            ->route('formative.submissions.show', $submission)
+            ->with('success', 'AI Feedback berhasil diperbarui.');
     }
 
     public function show(Submission $submission)

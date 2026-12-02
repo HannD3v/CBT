@@ -83,7 +83,9 @@ class QuizManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Builder Soal')
             ->assertSee('2 soal')
-            ->assertSee('Pertanyaan 1');
+            ->assertSee('Pertanyaan 1')
+            ->assertSee('correct-selector', false)
+            ->assertSee('mark-correct-btn', false);
 
         $this->actingAs($pembina)
             ->put(route('quizzes.update', $quiz), [
@@ -182,5 +184,25 @@ class QuizManagementTest extends TestCase
         $this->actingAs($siswa)
             ->get(route('quizzes.edit', $quiz))
             ->assertForbidden();
+    }
+
+    public function test_newly_created_quiz_builder_has_clickable_correct_option_selectors(): void
+    {
+        $pembina = User::factory()->pembina()->create();
+
+        $response = $this->actingAs($pembina)->post(route('quizzes.store'), [
+            'title' => 'Quiz Baru Builder',
+            'type' => 'quiz',
+        ]);
+
+        $quiz = Quiz::where('title', 'Quiz Baru Builder')->firstOrFail();
+        $response->assertRedirect(route('quizzes.edit', $quiz));
+
+        $this->actingAs($pembina)
+            ->get(route('quizzes.edit', $quiz))
+            ->assertOk()
+            ->assertSee('1 soal')
+            ->assertSee('<label class="correct-selector', false)
+            ->assertSee('Jadikan Benar');
     }
 }

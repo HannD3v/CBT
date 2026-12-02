@@ -1,5 +1,12 @@
 @php
     $rawQuestions = old('questions', $quiz->questions->toArray());
+    if (empty($rawQuestions)) {
+        $rawQuestions = [[
+            'question_text' => '',
+            'answers' => ['', '', '', ''],
+            'correct_answer' => null,
+        ]];
+    }
     $builderQuestions = collect($rawQuestions)->map(function ($question): array {
         $answersRaw = $question['answers'] ?? [];
         $answers = collect($answersRaw)
@@ -29,6 +36,15 @@
     <form id="quiz-builder" method="POST" action="{{ route('quizzes.update', $quiz) }}" class="flex flex-col gap-5">
         @csrf
         @method('PUT')
+
+        @if(session('success'))
+            <div class="flex items-center gap-2.5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-xs font-medium text-green-800">
+                <svg class="size-4 shrink-0 text-green-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
 
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="flex flex-col gap-1.5">
@@ -146,18 +162,27 @@
                 row.classList.add('bg-slate-50', 'outline-slate-200');
 
                 const visual = row.querySelector('.radio-visual');
-                visual.classList.remove('border-[1.5px]', 'border-gray-400', 'border-4', 'border-green-700');
-                visual.classList.add('border-[1.5px]', 'border-gray-400');
+                visual.classList.remove('border-[1.5px]', 'border-gray-400', 'hover:border-green-600', 'border-[5px]', 'border-green-700');
+                visual.classList.add('border-[1.5px]', 'border-gray-400', 'hover:border-green-600');
 
                 const letter = row.querySelector('.answer-letter');
-                letter.classList.remove('bg-green-700', 'text-white', 'bg-slate-50', 'text-gray-500');
-                letter.classList.add('bg-slate-50', 'text-gray-500');
+                letter.classList.remove('bg-green-700', 'text-white', 'bg-slate-200/80', 'text-gray-600', 'hover:bg-green-600', 'hover:text-white');
+                letter.classList.add('bg-slate-200/80', 'text-gray-600', 'hover:bg-green-600', 'hover:text-white');
 
                 const text = row.querySelector('.answer-text');
                 text.classList.remove('font-semibold');
                 text.classList.add('font-normal');
 
-                row.querySelector('.correct-radio').checked = false;
+                const markBtn = row.querySelector('.mark-correct-btn');
+                if (markBtn) {
+                    markBtn.textContent = 'Jadikan Benar';
+                    markBtn.classList.remove('bg-green-700', 'text-white');
+                    markBtn.classList.add('bg-white', 'text-gray-500', 'outline', 'outline-1', 'outline-slate-200', 'hover:bg-green-50', 'hover:text-green-700', 'hover:outline-green-600');
+                }
+
+                const radio = row.querySelector('.correct-radio');
+                radio.checked = false;
+                radio.removeAttribute('checked');
             }
 
             function paintCorrect(row) {
@@ -169,16 +194,34 @@
                     item.classList.add(active ? 'bg-green-100' : 'bg-slate-50', active ? 'outline-green-700' : 'outline-slate-200');
 
                     const visual = item.querySelector('.radio-visual');
-                    visual.classList.remove('border-[1.5px]', 'border-gray-400', 'border-4', 'border-green-700');
-                    visual.classList.add(active ? 'border-4' : 'border-[1.5px]', active ? 'border-green-700' : 'border-gray-400');
+                    visual.classList.remove('border-[1.5px]', 'border-gray-400', 'hover:border-green-600', 'border-[5px]', 'border-green-700');
+                    visual.classList.add(active ? 'border-[5px]' : 'border-[1.5px]', active ? 'border-green-700' : 'border-gray-400');
+                    if (!active) {
+                        visual.classList.add('hover:border-green-600');
+                    }
 
                     const letter = item.querySelector('.answer-letter');
-                    letter.classList.remove('bg-green-700', 'text-white', 'bg-slate-50', 'text-gray-500');
-                    letter.classList.add(active ? 'bg-green-700' : 'bg-slate-50', active ? 'text-white' : 'text-gray-500');
+                    letter.classList.remove('bg-green-700', 'text-white', 'bg-slate-200/80', 'text-gray-600', 'hover:bg-green-600', 'hover:text-white');
+                    if (active) {
+                        letter.classList.add('bg-green-700', 'text-white');
+                    } else {
+                        letter.classList.add('bg-slate-200/80', 'text-gray-600', 'hover:bg-green-600', 'hover:text-white');
+                    }
 
                     const text = item.querySelector('.answer-text');
                     text.classList.toggle('font-semibold', active);
                     text.classList.toggle('font-normal', !active);
+
+                    const markBtn = item.querySelector('.mark-correct-btn');
+                    if (markBtn) {
+                        markBtn.textContent = active ? 'Benar' : 'Jadikan Benar';
+                        markBtn.classList.remove('bg-green-700', 'text-white', 'bg-white', 'text-gray-500', 'outline', 'outline-1', 'outline-slate-200', 'hover:bg-green-50', 'hover:text-green-700', 'hover:outline-green-600');
+                        if (active) {
+                            markBtn.classList.add('bg-green-700', 'text-white');
+                        } else {
+                            markBtn.classList.add('bg-white', 'text-gray-500', 'outline', 'outline-1', 'outline-slate-200', 'hover:bg-green-50', 'hover:text-green-700', 'hover:outline-green-600');
+                        }
+                    }
 
                     item.querySelector('.correct-radio').checked = active;
                 });
@@ -197,10 +240,14 @@
                     card.querySelectorAll('.answer-row').forEach(function (row, answerIndex) {
                         const letter = String.fromCharCode(65 + answerIndex);
                         const text = row.querySelector('.answer-text');
+                        const selector = row.querySelector('.correct-selector');
 
                         row.querySelector('.correct-radio').name = 'questions[' + questionIndex + '][correct_answer]';
                         row.querySelector('.correct-radio').value = answerIndex;
                         row.querySelector('.answer-letter').textContent = letter;
+                        if (selector) {
+                            selector.setAttribute('aria-label', 'Tandai pilihan ' + letter + ' sebagai jawaban benar');
+                        }
                         text.name = 'questions[' + questionIndex + '][answers][' + answerIndex + ']';
                         text.placeholder = 'Jawaban ' + letter;
                     });
@@ -216,6 +263,12 @@
             });
 
             container.addEventListener('click', function (event) {
+                const markCorrectBtn = event.target.closest('.mark-correct-btn');
+                if (markCorrectBtn) {
+                    paintCorrect(markCorrectBtn.closest('.answer-row'));
+                    return;
+                }
+
                 const removeQuestion = event.target.closest('.remove-question');
                 if (removeQuestion) {
                     removeQuestion.closest('.question-card').remove();
