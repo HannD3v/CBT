@@ -9,8 +9,10 @@ use App\Models\Submission;
 use App\Services\AiFeedbackService;
 use Illuminate\Http\Request;
 
+// Controller Formative Writing (daftar challenge, kirim jawaban + AI feedback, dan penilaian pembina)
 class FormativeController extends Controller
 {
+    // Tampilkan halaman utama formative sesuai role pembina atau siswa
     public function index()
     {
         $user = auth()->user();
@@ -45,6 +47,7 @@ class FormativeController extends Controller
         return view('formative.index', compact('challenges', 'stats'));
     }
 
+    // Tampilkan halaman pengerjaan challenge (atau langsung ke hasil jika sudah submit)
     public function showChallenge(Challenge $challenge)
     {
         $user = auth()->user();
@@ -61,6 +64,7 @@ class FormativeController extends Controller
         return view('formative.work', compact('challenge'));
     }
 
+    // Simpan jawaban writing siswa sekaligus jalankan analisis AI Feedback otomatis
     public function submit(Request $request, Challenge $challenge, AiFeedbackService $aiFeedback)
     {
         $request->validate([
@@ -69,6 +73,7 @@ class FormativeController extends Controller
 
         $user = auth()->user();
 
+        // Cegah pengiriman ganda untuk challenge yang sama
         $existing = Submission::where('challenge_id', $challenge->id)
             ->where('user_id', $user->id)
             ->first();
@@ -78,7 +83,7 @@ class FormativeController extends Controller
         }
 
         $contentText = $request->string('content_text')->toString();
-        $analysis = $aiFeedback->analyze($challenge, $contentText);
+        $analysis = $aiFeedback->analyze($challenge, $contentText); // Evaluasi tata bahasa & skor AI
 
         $submission = Submission::create([
             'challenge_id' => $challenge->id,
@@ -92,6 +97,7 @@ class FormativeController extends Controller
         return redirect()->route('formative.submissions.show', $submission)->with('success', 'Submission writing berhasil dikirim.');
     }
 
+    // Jalankan ulang analisis AI Feedback untuk submission yang sudah ada
     public function regenerateAiFeedback(Submission $submission, AiFeedbackService $aiFeedback)
     {
         if ($submission->user_id !== auth()->id() && auth()->user()->role !== 'pembina') {
@@ -111,6 +117,7 @@ class FormativeController extends Controller
             ->with('success', 'AI Feedback berhasil diperbarui.');
     }
 
+    // Tampilkan detail hasil writing, AI feedback, dan form nilai pembina
     public function show(Submission $submission)
     {
         if ($submission->user_id !== auth()->id() && auth()->user()->role !== 'pembina') {
@@ -122,6 +129,7 @@ class FormativeController extends Controller
         return view('formative.show', compact('submission'));
     }
 
+    // Simpan nilai akhir dan komentar resmi dari pembina
     public function grade(Request $request, Submission $submission)
     {
         if (auth()->user()->role !== 'pembina') {

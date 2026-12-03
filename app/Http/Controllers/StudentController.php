@@ -23,6 +23,7 @@ class StudentController extends Controller
         return view('students.index', $this->indexViewData($request));
     }
 
+    // Query daftar siswa dengan filter kelas, pencarian nama/username, urut terbaru, dan pagination
     private function indexViewData(Request $request): array
     {
         $validated = $request->validate([
@@ -35,8 +36,10 @@ class StudentController extends Controller
 
         $students = User::where('role', 'siswa')
             ->with('class')
-            ->when($classId !== null, fn ($query) => $query->where('class_id', $classId))
+            // when() menjalankan filter hanya jika kondisi pertama bernilai true
+            ->when($classId !== null, fn ($query) => $query->where('class_id', $classId)) // Filter per kelas
             ->when($search !== '', function ($query) use ($search) {
+                // Pencarian berdasarkan nama atau username siswa
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', "%{$search}%")
                         ->orWhere('username', 'like', "%{$search}%");
@@ -44,9 +47,9 @@ class StudentController extends Controller
             })
             ->latest()
             ->paginate(15)
-            ->withQueryString();
+            ->withQueryString(); // withQueryString() menjaga parameter ?class_id & ?search tetap ikut saat pindah halaman
 
-        $classes = SchoolClass::orderBy('name')->get();
+        $classes = SchoolClass::orderBy('name')->get(); // Urutkan daftar kelas untuk dropdown filter
 
         return compact('students', 'classes', 'classId', 'search');
     }
@@ -60,6 +63,7 @@ class StudentController extends Controller
         return view('students.create', compact('classes'));
     }
 
+    // Tampilkan form edit data siswa
     public function edit(User $student): View|RedirectResponse
     {
         if ($student->role !== 'siswa') {
@@ -71,6 +75,7 @@ class StudentController extends Controller
         return view('students.edit', compact('student', 'classes'));
     }
 
+    // Simpan perubahan nama, username, dan kelas siswa
     public function update(Request $request, User $student): RedirectResponse
     {
         if ($student->role !== 'siswa') {
@@ -79,6 +84,7 @@ class StudentController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            // Rule::unique()->ignore() memastikan username unik kecuali milik siswa yang sedang diedit
             'username' => ['required', 'string', 'max:100', Rule::unique('users', 'username')->ignore($student->id)],
             'class_id' => 'required|exists:classes,id',
         ]);
@@ -121,6 +127,7 @@ class StudentController extends Controller
         return redirect()->route('students.index')->with('success', "Akun siswa berhasil dibuat. Username: {$user->username} | Default Password: {$defaultPassword}");
     }
 
+    // Tampilkan modal konfirmasi reset password beserta password baru acak
     public function showResetPassword(Request $request, User $student): View|RedirectResponse
     {
         if ($student->role !== 'siswa') {
@@ -136,6 +143,7 @@ class StudentController extends Controller
         ]));
     }
 
+    // Simpan password baru hasil reset ke database dalam bentuk hash
     public function resetPassword(Request $request, User $student): RedirectResponse
     {
         if ($student->role !== 'siswa') {

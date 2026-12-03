@@ -7,38 +7,18 @@ use App\Models\Material;
 use App\Models\MaterialProgress;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
-use App\Models\SchoolClass;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class StudentSeeder extends Seeder
 {
     public function run(): void
     {
-        $class = SchoolClass::where('name', 'PPLG XI-1')->first() ?? SchoolClass::first();
-        $admin = User::where('role', 'pembina')->first();
+        $this->call(UserSyncSeeder::class);
 
-        $user = User::updateOrCreate(
-            ['username' => 'mohkhanapi'],
-            [
-                'name' => 'Moh. Khanapi',
-                'password' => Hash::make('password'),
-                'role' => 'siswa',
-                'class_id' => $class->id,
-            ]
-        );
-
-        User::updateOrCreate(
-            ['username' => 'siswa'],
-            [
-                'name' => 'Siswa JoyLish',
-                'password' => Hash::make('password'),
-                'role' => 'siswa',
-                'class_id' => $class->id,
-            ]
-        );
+        $admin = User::where('username', 'riaaryalita')->first() ?? User::where('role', 'pembina')->first();
+        $user = User::where('username', 'mohkhanapi')->firstOrFail();
 
         if ($admin && Challenge::count() === 0) {
             $c1 = Challenge::create([

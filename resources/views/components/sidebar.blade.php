@@ -1,3 +1,4 @@
+{{-- Komponen sidebar navigasi; prop activeMenu menentukan menu mana yang disorot --}}
 @props(['activeMenu' => 'dashboard'])
 
 <aside class="w-60 bg-white border-r border-slate-200 fixed h-screen flex flex-col">
@@ -14,6 +15,7 @@
     </div>
 
     <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+        {{-- Operator === mengecek kesamaan nilai sekaligus tipe data secara ketat --}}
         @if(auth()->user()->role === 'pembina')
             <a href="{{ route('dashboard.pembina') }}" 
                class="flex items-center gap-3 px-3 py-3 rounded-xl transition-colors

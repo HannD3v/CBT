@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Model pencatatan materi yang sudah dibaca/diselesaikan siswa
 class MaterialProgress extends Model
 {
     protected $fillable = ['user_id', 'material_id', 'status', 'completed_at'];

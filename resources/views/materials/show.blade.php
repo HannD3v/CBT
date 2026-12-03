@@ -7,6 +7,7 @@
         </div>
 
         <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+            {{-- {!! ... !!} merender HTML asli (tanpa escape) karena konten sudah disanitasi oleh RichTextSanitizer --}}
             <div class="rich-text-content text-sm text-slate-700 leading-relaxed">{!! \App\Support\RichTextSanitizer::toHtml((string) $material->content) !!}</div>
         </div>
 

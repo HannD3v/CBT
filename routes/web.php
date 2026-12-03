@@ -12,18 +12,23 @@ use App\Http\Controllers\QuizController;
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
+// Redirect halaman utama ke halaman login
+Route::get('/', fn() => redirect()->route('login'));
 
+// Routing autentikasi untuk user yang belum login
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
 });
 
+// Routing fitur aplikasi untuk user yang sudah login
 Route::middleware('auth')->group(function () {
+    // Routing logout dan ubah password akun sendiri
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/change-password', [AuthController::class, 'showChangePassword'])->name('password.change');
     Route::post('/change-password', [AuthController::class, 'changePassword']);
 
+    // Routing khusus role pembina (kelola siswa, kelas, kategori, materi, quiz, dan rekap)
     Route::middleware('role:pembina')->group(function () {
         Route::get('/dashboard/pembina', [DashboardController::class, 'pembina'])->name('dashboard.pembina');
         Route::resource('students', StudentController::class)->except(['show']);
@@ -46,6 +51,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/progress/students/{student}', [ProgressController::class, 'showStudent'])->name('progress.student');
     });
 
+    // Routing khusus role siswa (dashboard siswa dan pengerjaan quiz)
     Route::middleware('role:siswa')->group(function () {
         Route::get('/dashboard/siswa', [DashboardController::class, 'siswa'])->name('dashboard.siswa');
         Route::post('/quiz-attempts/{quiz}/start', [QuizAttemptController::class, 'start'])->name('quiz-attempts.start');
@@ -54,6 +60,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/quiz-attempts/{attempt}/result', [QuizAttemptController::class, 'result'])->name('quiz-attempts.result');
     });
 
+    // Routing bersama (pembina & siswa) untuk formative, materi, daftar quiz, dan progress
     Route::get('/formative', [FormativeController::class, 'index'])->name('formative.index');
     Route::get('/formative/challenges/{challenge}', [FormativeController::class, 'showChallenge'])->name('formative.challenges.show');
     Route::post('/formative/challenges/{challenge}/submit', [FormativeController::class, 'submit'])->name('formative.challenges.submit');

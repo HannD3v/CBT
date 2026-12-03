@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Model opsi jawaban untuk setiap pertanyaan (is_correct menandai jawaban benar)
 class Answer extends Model
 {
     protected $fillable = ['question_id', 'answer_text', 'is_correct'];

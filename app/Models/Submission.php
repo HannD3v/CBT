@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Model pengumpulan tugas Formative Writing siswa beserta feedback AI & nilai pembina
 class Submission extends Model
 {
     protected $fillable = [

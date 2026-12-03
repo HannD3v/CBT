@@ -8,6 +8,7 @@
             <a href="{{ route('quizzes.index') }}" class="inline-flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-neutral-800 outline outline-1 outline-offset-[-1px] outline-slate-200 transition hover:bg-slate-50">Kembali</a>
         </div>
 
+        {{-- Kartu ringkasan statistik rekap quiz --}}
         <div class="grid gap-4 sm:grid-cols-3">
             <div class="rounded-2xl bg-white p-4 shadow-[0px_3px_12px_0px_rgba(16,24,40,0.06)] outline outline-1 outline-offset-[-1px] outline-slate-200">
                 <p class="text-xs font-medium text-gray-500">Total Percobaan</p>
@@ -23,6 +24,7 @@
             </div>
         </div>
 
+        {{-- Tabel daftar nilai siswa yang telah mengerjakan quiz --}}
         <div class="overflow-hidden rounded-2xl bg-white shadow-[0px_3px_12px_0px_rgba(16,24,40,0.06)] outline outline-1 outline-offset-[-1px] outline-slate-200">
             <div class="overflow-x-auto">
                 <table class="w-full">

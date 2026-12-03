@@ -5,12 +5,14 @@
             @csrf
             <div>
                 <label class="block text-sm font-semibold text-slate-900 mb-2">Judul Quiz</label>
+                {{-- old() mempertahankan input terakhir jika validasi form gagal --}}
                 <input type="text" name="title" value="{{ old('title') }}" class="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                 @error('title')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
             <div>
                 <label class="block text-sm font-semibold text-slate-900 mb-2">Tipe Quiz</label>
                 <div class="flex gap-4">
+                    {{-- @checked otomatis menandai radio button yang dipilih --}}
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="radio" name="type" value="quiz" class="w-5 h-5 text-blue-500" @checked(old('type') === 'quiz' || !old('type'))>
                         <span class="text-sm font-medium text-slate-700">Quiz Biasa</span>

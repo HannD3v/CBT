@@ -2,18 +2,20 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+// Model akun pengguna (pembina dan siswa) beserta relasi aktivitas belajarnya
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
     protected $fillable = ['name', 'username', 'password', 'role', 'class_id'];
+
     protected $hidden = ['password', 'remember_token'];
 
+    // Otomatis hash password saat disimpan ke model
     protected function casts(): array
     {
         return [
@@ -21,6 +23,7 @@ class User extends Authenticatable
         ];
     }
 
+    // Relasi siswa ke kelasnya
     public function class()
     {
         return $this->belongsTo(SchoolClass::class, 'class_id');

@@ -8,8 +8,10 @@ use DOMDocument;
 use DOMElement;
 use DOMNode;
 
+// Helper pembersih HTML dari rich-text editor agar aman dari XSS saat disimpan dan ditampilkan
 class RichTextSanitizer
 {
+    // Daftar tag HTML formatting yang diizinkan tampil di materi
     /** @var list<string> */
     private const ALLOWED_TAGS = [
         'p',
@@ -29,6 +31,7 @@ class RichTextSanitizer
         'div',
     ];
 
+    // Daftar tag berbahaya yang dihapus total beserta isinya
     /** @var list<string> */
     private const BLOCKED_TAGS = [
         'script',
@@ -44,6 +47,7 @@ class RichTextSanitizer
         'textarea',
     ];
 
+    // Sanitasi string HTML agar hanya menyisakan tag dan tautan yang aman
     public static function sanitize(string $content): string
     {
         $trimmed = trim($content);
@@ -81,6 +85,7 @@ class RichTextSanitizer
         return trim($output);
     }
 
+    // Ubah konten materi menjadi HTML aman (teks biasa otomatis diberi <br>)
     public static function toHtml(string $content): string
     {
         $sanitized = self::sanitize($content);

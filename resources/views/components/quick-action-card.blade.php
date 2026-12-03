@@ -1,3 +1,4 @@
+{{-- Komponen kartu menu cepat dengan properti yang dikirim dari parent view --}}
 @props(['icon', 'bgColor', 'iconColor', 'title', 'subtitle', 'link'])
 
 <a href="{{ $link }}" class="block p-6 bg-white rounded-2xl border border-slate-200 hover:shadow-lg transition-all hover:-translate-y-1">

@@ -11,12 +11,15 @@ use App\Models\SchoolClass;
 use App\Models\Submission;
 use App\Models\User;
 
+// Controller pemantauan progress belajar (ringkasan pribadi untuk siswa, rekap semua siswa untuk pembina)
 class ProgressController extends Controller
 {
+    // Tampilkan halaman progress sesuai role user
     public function index()
     {
         $user = auth()->user();
 
+        // Jika siswa, tampilkan progress materi, quiz, dan formative milik sendiri
         if ($user->role === 'siswa') {
             $materialProgress = MaterialProgress::with('material')->where('user_id', $user->id)->get();
             $quizAttempts = QuizAttempt::with('quiz')->where('user_id', $user->id)->latest()->get();
@@ -34,15 +37,18 @@ class ProgressController extends Controller
             return view('progress.siswa', compact('materialProgress', 'quizAttempts', 'submissions', 'materialStats'));
         }
 
+        // Jika pembina, siapkan rekap seluruh siswa dengan filter kelas dan pencarian
         $classes = SchoolClass::withCount('students')->get();
         $totalMaterials = Material::count();
 
         $query = User::where('role', 'siswa')->with(['class', 'quizAttempts', 'materialProgress', 'submissions']);
 
+        // Filter siswa berdasarkan kelas
         if (request()->filled('class_id')) {
             $query->where('class_id', request('class_id'));
         }
 
+        // Pencarian siswa berdasarkan nama atau username
         if (request()->filled('search')) {
             $search = request('search');
             $query->where(function ($q) use ($search) {
@@ -56,6 +62,7 @@ class ProgressController extends Controller
         return view('progress.pembina', compact('classes', 'students', 'totalMaterials'));
     }
 
+    // Tampilkan rincian progress belajar satu siswa tertentu untuk pembina
     public function showStudent(User $student)
     {
         if ($student->role !== 'siswa') {

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
+// Service analisis tulisan Bahasa Inggris siswa dengan urutan fallback: Gemini -> Groq -> LanguageTool -> Lokal
 class AiFeedbackService
 {
     /**
@@ -16,11 +17,13 @@ class AiFeedbackService
      *
      * @return array{feedback: string, score: float, provider: string}
      */
+    // Jalankan evaluasi tulisan sesuai provider yang tersedia
     public function analyze(Challenge $challenge, string $contentText): array
     {
         $contentText = trim($contentText);
         $provider = (string) config('services.ai_feedback.provider', 'auto');
 
+        // Prioritas 1: Google Gemini API jika API key tersedia
         if (in_array($provider, ['auto', 'gemini'], true)) {
             $geminiResult = $this->analyzeWithGemini($challenge, $contentText);
             if ($geminiResult !== null) {
@@ -28,6 +31,7 @@ class AiFeedbackService
             }
         }
 
+        // Prioritas 2: Groq API jika Gemini tidak aktif/gagal dan Groq key tersedia
         if (in_array($provider, ['auto', 'groq'], true)) {
             $groqResult = $this->analyzeWithGroq($challenge, $contentText);
             if ($groqResult !== null) {
@@ -35,6 +39,7 @@ class AiFeedbackService
             }
         }
 
+        // Prioritas 3: LanguageTool Public API (gratis tanpa API key)
         if (config('services.ai_feedback.languagetool_enabled', true)) {
             $ltResult = $this->analyzeWithLanguageTool($challenge, $contentText);
             if ($ltResult !== null) {
@@ -42,6 +47,7 @@ class AiFeedbackService
             }
         }
 
+        // Prioritas 4: Analisis metrik lokal jika semua API luar tidak tersedia
         return $this->analyzeLocally($challenge, $contentText);
     }
 

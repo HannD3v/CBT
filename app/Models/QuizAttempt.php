@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Model percobaan pengerjaan quiz oleh siswa beserta skor akhir
 class QuizAttempt extends Model
 {
     protected $fillable = ['quiz_id', 'user_id', 'score', 'submitted_at'];

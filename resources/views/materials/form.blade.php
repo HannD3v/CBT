@@ -55,6 +55,7 @@
             </button>
         </div>
 
+        {{-- Editor konten rich-text (bold, italic, underline, list, link, heading) --}}
         <div class="flex flex-col gap-1.5">
             <label for="content-editor" class="text-xs font-semibold text-neutral-800">Konten <span class="text-red-700">*</span></label>
             <div class="flex h-96 flex-col overflow-hidden rounded-xl bg-white outline outline-1 outline-offset-[-1px] outline-slate-200 focus-within:ring-2 focus-within:ring-blue-500 @error('content') outline-red-700 @enderror">
@@ -115,6 +116,7 @@
     </form>
 </dialog>
 
+{{-- Script pengelola rich-text editor dan sinkronisasi ke input hidden content --}}
 <script>
     (function () {
         const editor = document.getElementById('content-editor');

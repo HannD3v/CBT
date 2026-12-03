@@ -11,6 +11,7 @@
             <p class="mt-1 text-sm text-gray-500">{{ $total }} soal pilihan ganda · Estimasi {{ max(1, ceil($total * 1.2)) }} menit</p>
         </div>
 
+        {{-- Form pengerjaan quiz siswa beserta navigasi nomor soal --}}
         <form method="POST" action="{{ route('quiz-attempts.submit', $attempt) }}" class="flex flex-col gap-4 lg:flex-row lg:items-start">
             @csrf
             <div class="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0px_3px_12px_0px_rgba(16,24,40,0.06)]">

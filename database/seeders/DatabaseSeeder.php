@@ -3,17 +3,13 @@
 namespace Database\Seeders;
 
 use App\Models\Answer;
+use App\Models\Category;
 use App\Models\Material;
-use App\Models\MaterialProgress;
 use App\Models\Question;
 use App\Models\Quiz;
-use App\Models\QuizAttempt;
-use App\Models\QuizAttemptAnswer;
 use App\Models\SchoolClass;
-use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -21,7 +17,7 @@ class DatabaseSeeder extends Seeder
     {
         \DB::statement('SET FOREIGN_KEY_CHECKS=0');
 
-        \App\Models\Category::truncate();
+        Category::truncate();
         Material::truncate();
         Quiz::truncate();
         Question::truncate();
@@ -32,8 +28,8 @@ class DatabaseSeeder extends Seeder
         \DB::statement('SET FOREIGN_KEY_CHECKS=1');
 
         $classes = $this->createClasses();
-        $admin = $this->createAdmin();
-        $students = $this->createStudents($classes);
+        $this->call(UserSyncSeeder::class);
+        $admin = User::where('username', 'riaaryalita')->firstOrFail();
         $categories = $this->createCategories();
         $materials = $this->createMaterials($categories, $admin);
         $quizzes = $this->createQuizzes($materials, $admin);
@@ -49,44 +45,14 @@ class DatabaseSeeder extends Seeder
             'MPLB X-1', 'MPLB XI-1',
         ];
 
-        return collect($classList)->map(fn ($className) => SchoolClass::create(['name' => $className]))->all();
-    }
-
-    private function createAdmin(): User
-    {
-        return User::create([
-            'name' => 'Admin Pembina',
-            'username' => 'pembina',
-            'password' => Hash::make('password'),
-            'role' => 'pembina',
-            'class_id' => null,
-        ]);
-    }
-
-    private function createStudents(array $classes): array
-    {
-        $students = [];
-
-        foreach ($classes as $class) {
-            for ($i = 1; $i <= 3; $i++) {
-                $students[] = User::create([
-                    'name' => "Siswa {$class->name} - {$i}",
-                    'username' => "siswa_{$class->name}_{$i}",
-                    'password' => Hash::make('password'),
-                    'role' => 'siswa',
-                    'class_id' => $class->id,
-                ]);
-            }
-        }
-
-        return $students;
+        return collect($classList)->map(fn ($className) => SchoolClass::firstOrCreate(['name' => $className]))->all();
     }
 
     private function createCategories(): array
     {
         $categories = ['Grammar', 'Vocabulary', 'Reading', 'Writing', 'Listening'];
 
-        return collect($categories)->map(fn ($name) => \App\Models\Category::create(['name' => $name]))->all();
+        return collect($categories)->map(fn ($name) => Category::create(['name' => $name]))->all();
     }
 
     private function createMaterials(array $categories, User $admin): array

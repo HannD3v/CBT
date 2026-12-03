@@ -13,11 +13,13 @@
             </a>
         </div>
 
+        {{-- Filter tipe quiz (Semua / Quiz / Diagnostic) via GET --}}
         <div class="flex flex-wrap items-center justify-between gap-3">
             <form method="GET" action="{{ route('quizzes.index') }}" class="w-44">
                 <div class="relative">
                     <select name="type" onchange="this.form.submit()" class="h-10 w-full appearance-none rounded-xl bg-white px-3 pr-9 text-xs font-medium text-neutral-800 outline outline-1 outline-offset-[-1px] outline-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <option value="">Semua tipe</option>
+                        {{-- @selected otomatis menandai option aktif sesuai parameter GET ?type= --}}
                         <option value="quiz" @selected(request('type') === 'quiz')>Quiz</option>
                         <option value="diagnostic" @selected(request('type') === 'diagnostic')>Diagnostic</option>
                     </select>
@@ -44,12 +46,14 @@
                         </tr>
                     </thead>
                     <tbody>
+                        {{-- @forelse: ulangi setiap item quiz; jika kosong tampilkan blok @empty --}}
                         @forelse($quizzes as $quiz)
                             <tr class="min-h-14 border-b border-slate-200 last:border-0">
                                 <td class="px-4 py-2.5 text-xs font-semibold text-neutral-800">{{ $quiz->title }}</td>
                                 <td class="px-4 py-2.5">
                                     <span class="inline-flex rounded-[999px] px-2.5 py-[5px] text-xs font-semibold {{ $quiz->type === 'diagnostic' ? 'bg-violet-100 text-violet-600' : 'bg-indigo-100 text-blue-600' }}">{{ $quiz->type === 'diagnostic' ? 'Diagnostic' : 'Quiz' }}</span>
                                 </td>
+                                {{-- Operator ?-> (nullsafe) mencegah error jika quiz tidak terikat materi --}}
                                 <td class="px-4 py-2.5 text-xs font-normal leading-4 text-neutral-800">{{ $quiz->material?->title ?? '—' }}</td>
                                 <td class="px-4 py-2.5 text-xs font-normal leading-4 text-neutral-800">{{ $quiz->questions_count }}</td>
                                 <td class="px-4 py-2.5">
@@ -57,6 +61,7 @@
                                         <a href="{{ route('quizzes.edit', $quiz) }}" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Edit</a>
                                         <a href="{{ route('quizzes.results', $quiz) }}" class="text-xs font-semibold text-gray-500 hover:text-gray-600">Rekap</a>
                                         <form method="POST" action="{{ route('quizzes.destroy', $quiz) }}" onsubmit="return confirm('Yakin hapus quiz ini?')">
+                                            {{-- @csrf token keamanan form; @method('DELETE') spoofing method DELETE dari POST --}}
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-xs font-semibold text-red-700 hover:text-red-800">Hapus</button>

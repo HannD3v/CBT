@@ -13,6 +13,7 @@
             </a>
         </div>
 
+        {{-- Filter kategori materi via GET --}}
         <div class="flex flex-wrap items-center justify-between gap-3">
             <form method="GET" action="{{ route('materials.index') }}" class="w-52">
                 <div class="relative">

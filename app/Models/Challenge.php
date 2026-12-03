@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Model tantangan/soal Formative Writing
 class Challenge extends Model
 {
     protected $fillable = ['created_by', 'title', 'instruction'];

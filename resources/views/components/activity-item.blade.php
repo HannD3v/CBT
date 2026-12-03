@@ -1,3 +1,4 @@
+{{-- Komponen baris aktivitas (<x-activity-item>) dengan prop wajib dan default icon --}}
 @props(['title', 'subtitle', 'status', 'icon' => 'default'])
 
 <div class="flex items-center justify-between p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-300 transition-colors">
@@ -23,5 +24,6 @@
         </div>
     </div>
     
+    {{-- Memanggil komponen <x-badge> sambil melempar variabel $status --}}
     <x-badge :status="$status" />
 </div>

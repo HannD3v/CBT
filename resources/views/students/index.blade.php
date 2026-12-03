@@ -13,6 +13,7 @@
             </a>
         </div>
 
+        {{-- Filter kelas dan pencarian nama/username siswa via GET --}}
         <div class="flex flex-wrap items-center justify-between gap-3">
             <form method="GET" action="{{ route('students.index') }}" class="flex flex-wrap items-center gap-2.5">
                 <div class="relative">
@@ -51,6 +52,7 @@
             <p class="text-xs font-normal text-gray-500">Menampilkan {{ $students->count() }} dari {{ $students->total() }} siswa</p>
         </div>
 
+        {{-- Tabel daftar siswa beserta aksi edit, reset password, dan hapus --}}
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0px_3px_12px_0px_rgba(16,24,40,0.06)]">
             <div class="overflow-x-auto">
                 <table class="w-full">
@@ -103,6 +105,7 @@
         </div>
     </div>
 
+    {{-- Modal konfirmasi reset password siswa --}}
     @isset($resetStudent, $newPassword)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 p-4">
             <div class="w-full max-w-[490px] rounded-2xl bg-white p-6 shadow-[0px_16px_36px_0px_rgba(16,24,40,0.18)]">

@@ -66,6 +66,7 @@ class QuizAttemptController extends Controller
 
         $totalQuestions = $attempt->quiz->questions()->count(); // Total soal dalam quiz
 
+        // DB::transaction memastikan seluruh jawaban & skor tersimpan sekaligus (atau batal semua jika error)
         DB::transaction(function () use ($validated, $attempt, $totalQuestions): void {
             $correctCount = 0; // Counter jawaban benar
 

@@ -151,6 +151,7 @@
         ])
     </template>
 
+    {{-- Script builder soal dinamis: tambah/hapus soal, pilihan jawaban, dan penanda jawaban benar --}}
     <script>
         (function () {
             const container = document.getElementById('questions-container');
