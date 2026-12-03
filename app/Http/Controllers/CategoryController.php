@@ -3,46 +3,37 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
-// Controller manajemen kategori materi oleh pembina
 class CategoryController extends Controller
 {
-    // Tampilkan daftar kategori materi
-    public function index(): View
+    public function index()
     {
-        return view('categories.index', $this->indexViewData());
-    }
-
-    // Ambil daftar kategori beserta jumlah materinya
-    private function indexViewData(): array
-    {
+        // Mengambil daftar kategori beserta jumlah materinya
         $categories = Category::withCount('materials')->orderBy('id')->paginate(15);
 
-        return compact('categories');
+        return view('categories.index', compact('categories'));
     }
 
-    // Arahkan rute create ke halaman utama kategori
-    public function create(): RedirectResponse
+    public function create()
     {
+        // Mengarahkan ke halaman utama kategori karena form tambah ada di halaman index
         return redirect()->route('categories.index');
     }
 
-    // Simpan kategori baru (mendukung redirect balik jika dibuat dari form materi)
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request)
     {
+        // Validasi nama kategori (wajib diisi dan belum dipakai kategori lain)
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100', Rule::unique('categories', 'name')],
+            'name' => 'required|string|max:100|unique:categories,name',
         ]);
 
+        // Simpan kategori baru ke database
         $category = Category::create($validated);
-        $redirectTo = $request->string('redirect_to')->toString();
 
-        // Jika dibuat lewat modal pada halaman materi, kembali ke form dengan kategori terpilih
-        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/materials'))) {
+        // Jika dibuat lewat modal di halaman materi, kembali ke form materi dengan kategori terpilih
+        $redirectTo = $request->input('redirect_to');
+        if ($redirectTo && str_starts_with($redirectTo, url('/materials'))) {
             $separator = str_contains($redirectTo, '?') ? '&' : '?';
 
             return redirect()->to($redirectTo.$separator.'category_id='.$category->id)
@@ -52,33 +43,36 @@ class CategoryController extends Controller
         return redirect()->route('categories.index')->with('success', 'Kategori berhasil ditambahkan.');
     }
 
-    // Tampilkan mode edit kategori
-    public function edit(Category $category): View
+    public function edit(Category $category)
     {
-        return view('categories.index', array_merge($this->indexViewData(), [
-            'editingCategory' => $category,
-        ]));
+        // Mengambil daftar kategori untuk ditampilkan bersama form edit kategori terpilih
+        $categories = Category::withCount('materials')->orderBy('id')->paginate(15);
+        $editingCategory = $category;
+
+        return view('categories.index', compact('categories', 'editingCategory'));
     }
 
-    // Perbarui nama kategori
-    public function update(Request $request, Category $category): RedirectResponse
+    public function update(Request $request, Category $category)
     {
+        // Validasi nama kategori, abaikan ID kategori yang sedang diedit agar tidak dianggap duplikat
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100', Rule::unique('categories', 'name')->ignore($category->id)],
+            'name' => 'required|string|max:100|unique:categories,name,'.$category->id,
         ]);
 
+        // Perbarui data kategori di database
         $category->update($validated);
 
         return redirect()->route('categories.index')->with('success', 'Kategori berhasil diperbarui.');
     }
 
-    // Hapus kategori jika belum dipakai oleh materi apa pun
-    public function destroy(Category $category): RedirectResponse
+    public function destroy(Category $category)
     {
+        // Cegah penghapusan jika kategori masih dipakai oleh materi
         if ($category->materials()->exists()) {
             return back()->withErrors(['error' => 'Kategori masih memiliki materi dan tidak dapat dihapus.']);
         }
 
+        // Hapus kategori dari database
         $category->delete();
 
         return redirect()->route('categories.index')->with('success', 'Kategori berhasil dihapus.');
