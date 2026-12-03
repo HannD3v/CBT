@@ -106,7 +106,7 @@
     </div>
 
     {{-- Modal konfirmasi reset password siswa --}}
-    @isset($resetStudent, $newPassword)
+    @if(isset($resetStudent) && isset($newPassword))
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 p-4">
             <div class="w-full max-w-[490px] rounded-2xl bg-white p-6 shadow-[0px_16px_36px_0px_rgba(16,24,40,0.18)]">
                 <div class="flex items-start gap-3">
@@ -144,5 +144,5 @@
                 </div>
             </div>
         </div>
-    @endisset
+    @endif
 </x-app-layout>

@@ -27,9 +27,9 @@
                         @foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach
                     </div>
                 @endif
-                {{-- {{ $slot }} adalah tempat isi halaman utama disisipkan ke dalam layout --}}
+                {{-- {{ $slot }} tempat isi halaman utama disisipkan ke dalam layout --}}
                 {{ $slot }}
-            </main>
+                            </main>
         </div>
     </div>
 </body>
